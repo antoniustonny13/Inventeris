@@ -28,12 +28,12 @@ if %errorlevel% neq 0 (
 )
 
 echo [1/4] Memasang dependensi aplikasi...
-call npm install --no-audit --no-fund
+call npm install --legacy-peer-deps --no-audit --no-fund
 if %errorlevel% neq 0 goto :build_error
 
 echo.
 echo [2/4] Memasang Electron dan Electron-Builder untuk Windows...
-call npm install -D electron electron-builder --no-audit --no-fund
+call npm install -D electron electron-builder --legacy-peer-deps --no-audit --no-fund
 if %errorlevel% neq 0 goto :build_error
 
 echo.

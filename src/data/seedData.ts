@@ -20,8 +20,6 @@ const ALL_MODULES: ModuleKey[] = [
   'monitoring',
   'reports',
   'backup',
-  'offline',
-  'installer',
   'users_rbac',
 ];
 
@@ -69,8 +67,6 @@ export function createDefaultRoleMatrix(): RolePermissionMatrix {
         items: { view: true, create: false, edit: false, delete: false, approve: false },
         qrcode: { view: true, create: false, edit: false, delete: false, approve: false },
         loans: { view: true, create: true, edit: false, delete: false, approve: false },
-        offline: { view: true, create: false, edit: false, delete: false, approve: false },
-        installer: { view: true, create: false, edit: false, delete: false, approve: false },
       }
     ),
   };

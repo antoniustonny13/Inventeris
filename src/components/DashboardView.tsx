@@ -205,14 +205,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ db, onNavigate }) 
 
           <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
             <span className="text-slate-500">
-              Antrean offline tertunda: <strong className="font-mono text-slate-900">{db.offlineQueue.filter((q) => q.status === 'pending').length}</strong>
+              Audit fisik tercatat: <strong className="font-mono text-slate-900">{db.stockOpnames.length}</strong> sesi
             </span>
             <button
               type="button"
-              onClick={() => onNavigate('offline')}
+              onClick={() => onNavigate('stock_opnames')}
               className="font-medium text-[#1e3a5f] hover:underline cursor-pointer"
             >
-              Buka Mode Offline
+              Buka Stock Opname
             </button>
           </div>
         </div>

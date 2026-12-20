@@ -6,10 +6,12 @@
     "output": "release-windows",
     "buildResources": "public"
   },
+  "npmRebuild": false,
   "files": [
     "dist/**/*",
     "electron/**/*",
-    "package.json"
+    "package.json",
+    "!node_modules/**/*"
   ],
   "extraMetadata": {
     "main": "electron/main.cjs",
@@ -27,8 +29,7 @@
         "target": "portable",
         "arch": ["x64"]
       }
-    ],
-    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+    ]
   },
   "nsis": {
     "oneClick": false,
@@ -37,7 +38,9 @@
     "createStartMenuShortcut": true,
     "shortcutName": "SIS-INV Sekolah",
     "deleteAppDataOnUninstall": false,
-    "installerLanguages": ["Indonesian", "English"],
-    "language": "1057"
+    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+  },
+  "portable": {
+    "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
   }
 }

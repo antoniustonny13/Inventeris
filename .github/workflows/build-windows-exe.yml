@@ -15,13 +15,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Install Electron & Electron-Builder
-        run: npm install -D electron electron-builder --no-audit --no-fund
+        run: npm install -D electron electron-builder --legacy-peer-deps --no-audit --no-fund
 
       - name: Build production web bundle
         run: npm run build
@@ -31,8 +31,13 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --config electron-builder.json
 
+      - name: Verify built EXE files
+        shell: cmd
+        run: dir release-windows
+
       - name: Upload Windows EXE Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: SIS-INV-Windows-Installer-EXE
           path: release-windows/*.exe
+          if-no-files-found: error

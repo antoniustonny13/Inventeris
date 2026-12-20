@@ -15,8 +15,6 @@ export type ModuleKey =
   | 'monitoring'
   | 'reports'
   | 'backup'
-  | 'offline'
-  | 'installer'
   | 'users_rbac';
 
 export type ItemCondition = 'baik' | 'rusak_ringan' | 'rusak_berat';

@@ -15,7 +15,8 @@ export function buildElectronBuilderConfigJson(cfg: WindowsInstallerConfig): str
       output: 'release-windows',
       buildResources: 'public',
     },
-    files: ['dist/**/*', 'electron/**/*', 'package.json'],
+    npmRebuild: false,
+    files: ['dist/**/*', 'electron/**/*', 'package.json', '!node_modules/**/*'],
     extraMetadata: {
       main: 'electron/main.cjs',
       version: cfg.version.trim() || '1.0.0',
@@ -24,7 +25,6 @@ export function buildElectronBuilderConfigJson(cfg: WindowsInstallerConfig): str
       icon: 'public/icon.ico',
       signAndEditExecutable: false,
       target: targets,
-      artifactName: '${productName}-Setup-${version}-${arch}.${ext}',
     },
     nsis: {
       oneClick: false,
@@ -33,9 +33,15 @@ export function buildElectronBuilderConfigJson(cfg: WindowsInstallerConfig): str
       createStartMenuShortcut: cfg.createStartMenuShortcut,
       shortcutName: cfg.shortcutName.trim() || cfg.productName.trim() || 'SIS-INV Sekolah',
       deleteAppDataOnUninstall: false,
-      installerLanguages: ['Indonesian', 'English'],
-      language: '1057',
+      artifactName: '${productName}-Setup-${version}-${arch}.${ext}',
     },
+    ...(cfg.includePortableExe
+      ? {
+          portable: {
+            artifactName: '${productName}-Portable-${version}-${arch}.${ext}',
+          },
+        }
+      : {}),
   };
 
   return JSON.stringify(obj, null, 2);
@@ -175,12 +181,12 @@ if %errorlevel% neq 0 (
 )
 
 echo [1/4] Memasang dependensi proyek...
-call npm install --no-audit --no-fund
+call npm install --legacy-peer-deps --no-audit --no-fund
 if %errorlevel% neq 0 goto :build_error
 
 echo.
 echo [2/4] Memasang Electron dan Electron-Builder...
-call npm install -D electron electron-builder --no-audit --no-fund
+call npm install -D electron electron-builder --legacy-peer-deps --no-audit --no-fund
 if %errorlevel% neq 0 goto :build_error
 
 echo.
@@ -210,7 +216,7 @@ echo   [GAGAL] Proses build .exe terhenti. Lihat pesan error di atas.
 echo   Tips:
 echo   1. Pastikan seluruh kode sumber proyek sudah diekstrak ^(ada package.json & src^).
 echo   2. Pastikan koneksi internet aktif saat mengunduh paket Electron pertama kali.
-echo   3. Pastikan Node.js versi 20 LTS atau lebih baru sudah terpasang.
+echo   3. Pastikan Node.js versi 20/22 LTS sudah terpasang.
 echo =====================================================================
 pause
 exit /b 1
@@ -223,7 +229,7 @@ export function buildReadmeGuide(cfg: WindowsInstallerConfig): string {
 
 1. PRASYARAT DI PC WINDOWS (Hanya saat build .exe, tidak perlu di PC klien):
    - Windows 10 / 11 (64-bit)
-   - Node.js v20 LTS atau lebih baru (https://nodejs.org)
+   - Node.js v22 LTS atau v20 LTS (https://nodejs.org)
 
 2. LANGKAH CEPAT DI PC WINDOWS (1 KLIK):
    a. Unduh / ekspor SELURUH proyek aplikasi SIS-INV (yang berisi package.json dan folder src/).
@@ -259,6 +265,7 @@ export function buildReadmeGuide(cfg: WindowsInstallerConfig): string {
 
 export async function generateWindowsInstallerKitZip(cfg: WindowsInstallerConfig): Promise<Blob> {
   const zip = new JSZip();
+  zip.file('.npmrc', 'legacy-peer-deps=true\n');
   zip.file('electron-builder.json', buildElectronBuilderConfigJson(cfg));
   zip.file('electron/main.cjs', buildElectronMainScript(cfg));
   zip.file(

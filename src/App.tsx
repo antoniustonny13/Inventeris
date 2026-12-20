@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MonitorDown,
   Package,
   QrCode,
   Repeat,
@@ -17,8 +16,6 @@ import {
   ShoppingCart,
   Trash2,
   TrendingDown,
-  Wifi,
-  WifiOff,
   Wrench,
   X,
 } from 'lucide-react';
@@ -40,7 +37,6 @@ import type {
   StockOpnameRecord,
   UnitItem,
   UserAccount,
-  WindowsInstallerConfig,
 } from './types/inventory';
 import { createSeedDatabase } from './data/seedData';
 import { loadDatabase, saveDatabase } from './utils/offlineDb';
@@ -48,7 +44,6 @@ import {
   canPerformAction,
   computeLoanStatus,
   enqueueOfflineAction,
-  flushOfflineQueue,
   generateAssetCode,
   hasModuleAccess,
   runBatchDepreciation,
@@ -60,8 +55,6 @@ import { InventoryView } from './components/InventoryView';
 import { QrCodeView } from './components/QrCodeView';
 import { TransactionsView } from './components/TransactionsView';
 import { MasterAndAdminView } from './components/MasterAndAdminView';
-import { OfflineAndInstallerView } from './components/OfflineAndInstallerView';
-import { PWAInstallButton } from './components/PWAInstallButton';
 
 interface NavGroup {
   label: string;
@@ -99,13 +92,6 @@ const NAV_GROUPS: NavGroup[] = [
       { key: 'users_rbac', label: 'Pengguna & RBAC', icon: ShieldCheck },
     ],
   },
-  {
-    label: 'Offline & Desktop',
-    items: [
-      { key: 'offline', label: 'Mode Offline & Sync', icon: WifiOff },
-      { key: 'installer', label: 'Installer Windows (.exe)', icon: MonitorDown },
-    ],
-  },
 ];
 
 const MODULE_TITLES: Record<ModuleKey, { group: string; title: string }> = {
@@ -124,30 +110,25 @@ const MODULE_TITLES: Record<ModuleKey, { group: string; title: string }> = {
   reports: { group: 'Administrasi', title: 'Laporan PDF & Excel' },
   backup: { group: 'Administrasi', title: 'Backup & Restore Database' },
   users_rbac: { group: 'Administrasi', title: 'Pengguna, RBAC & Profil Sekolah' },
-  offline: { group: 'Offline & Desktop', title: 'Mode Offline & Sinkronisasi' },
-  installer: { group: 'Offline & Desktop', title: 'Installer Windows (.exe)' },
 };
 
 const SESSION_USER_KEY = 'sis_inv_active_user_v1';
 
 export default function App() {
   const [db, setDb] = useState<AppDatabase | null>(null);
-  const [storageEngine, setStorageEngine] = useState<'electron' | 'indexeddb' | 'localstorage'>('indexeddb');
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<ModuleKey>('dashboard');
   const [qrSelectedItemId, setQrSelectedItemId] = useState<string | null>(null);
-  const [manualOfflineMode, setManualOfflineMode] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const networkOnline = useOnlineStatus();
-  const isOfflineEffective = !networkOnline || manualOfflineMode;
+  const isOfflineEffective = !networkOnline;
 
   useEffect(() => {
     let mounted = true;
-    void loadDatabase().then(({ db: loadedDb, engine }) => {
+    void loadDatabase().then(({ db: loadedDb }) => {
       if (!mounted) return;
       setDb(loadedDb);
-      setStorageEngine(engine);
 
       const params = new URLSearchParams(window.location.search);
       if (params.get('autostart') === '1') {
@@ -282,7 +263,6 @@ export default function App() {
   const canEdit = canPerformAction(db.rolePermissions, currentUser.role, activeModule, 'edit');
   const canDelete = canPerformAction(db.rolePermissions, currentUser.role, activeModule, 'delete');
   const canApprove = canPerformAction(db.rolePermissions, currentUser.role, activeModule, 'approve');
-  const pendingOfflineCount = db.offlineQueue.filter((q) => q.status === 'pending').length;
   const activeMeta = MODULE_TITLES[activeModule];
 
   const handleSelectModule = (mod: ModuleKey) => {
@@ -623,25 +603,6 @@ export default function App() {
     );
   };
 
-  const handleSyncOfflineQueue = (): number => {
-    const nowIso = new Date().toISOString();
-    const res = flushOfflineQueue(db.offlineQueue, nowIso);
-    if (res.syncedCount > 0) {
-      commitDb(
-        (prev) => ({
-          ...prev,
-          offlineQueue: flushOfflineQueue(prev.offlineQueue, nowIso).updatedQueue,
-        }),
-        {
-          module: 'Offline Sync',
-          action: 'SYNC',
-          detail: `Sinkronisasi idempoten berhasil untuk ${res.syncedCount} transaksi antrean lokal.`,
-        }
-      );
-    }
-    return res.syncedCount;
-  };
-
   const renderSidebarContent = () => (
     <div className="flex flex-col h-full bg-[#0f172a] text-slate-200">
       <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
@@ -696,11 +657,6 @@ export default function App() {
                           <Icon className="w-4 h-4 shrink-0 opacity-85" />
                           <span className="truncate">{item.label}</span>
                         </span>
-                        {item.key === 'offline' && pendingOfflineCount > 0 && (
-                          <span className="font-mono text-[11px] text-amber-300 shrink-0">
-                            {pendingOfflineCount}
-                          </span>
-                        )}
                       </button>
                     </li>
                   );
@@ -770,50 +726,16 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setManualOfflineMode((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                isOfflineEffective
-                  ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {isOfflineEffective ? (
-                <>
-                  <WifiOff className="w-3.5 h-3.5 text-amber-700" />
-                  <span>Mode Offline</span>
-                </>
-              ) : (
-                <>
-                  <Wifi className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>Online</span>
-                </>
-              )}
-            </button>
-
-            <div className="hidden sm:block">
-              <PWAInstallButton onOpenInstallerStudio={() => handleSelectModule('installer')} />
-            </div>
+          <div className="flex items-center gap-2.5 shrink-0 text-xs text-slate-500">
+            <span className="hidden sm:inline truncate max-w-[240px]">{db.schoolProfile.name}</span>
           </div>
         </header>
 
-        {/* Contextual offline notice strip when offline */}
+        {/* Contextual offline notice strip when browser has no connection */}
         {isOfflineEffective && (
-          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 no-print">
-            <span>
-              <strong>Mode Offline Aktif</strong> — Semua perubahan disimpan ke database lokal{' '}
-              <span className="font-mono">SIS_INV_OFFLINE_DB</span>
-              {pendingOfflineCount > 0 ? ` (${pendingOfflineCount} transaksi menunggu sinkronisasi)` : ''}.
-            </span>
-            <button
-              type="button"
-              onClick={() => handleSelectModule('offline')}
-              className="font-semibold underline hover:text-amber-950 cursor-pointer whitespace-nowrap"
-            >
-              Lihat Antrean Sync
-            </button>
+          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 lg:px-8 py-2 text-xs text-amber-900 no-print">
+            <strong>Mode Offline</strong> — Semua perubahan tetap tersimpan otomatis ke database lokal{' '}
+            <span className="font-mono">SIS_INV_OFFLINE_DB</span>.
           </div>
         )}
 
@@ -955,29 +877,6 @@ export default function App() {
                   detail: 'Mengembalikan database lokal ke data awal SIS-INV.',
                 })
               }
-            />
-          )}
-
-          {(activeModule === 'offline' || activeModule === 'installer') && (
-            <OfflineAndInstallerView
-              activeModule={activeModule}
-              db={db}
-              storageEngine={storageEngine}
-              networkOnline={networkOnline}
-              manualOfflineMode={manualOfflineMode}
-              onToggleManualOffline={() => setManualOfflineMode((v) => !v)}
-              onSyncOfflineQueue={handleSyncOfflineQueue}
-              onUpdateInstallerConfig={(installerConfig: WindowsInstallerConfig) =>
-                commitDb(
-                  (prev) => ({ ...prev, installerConfig }),
-                  {
-                    module: 'Installer Windows',
-                    action: 'UPDATE',
-                    detail: `Menyimpan konfigurasi installer ${installerConfig.productName} v${installerConfig.version}.`,
-                  }
-                )
-              }
-              onOpenInstallerStudio={() => handleSelectModule('installer')}
             />
           )}
         </main>
