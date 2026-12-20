@@ -33,18 +33,20 @@ if %errorlevel% neq 0 goto :build_error
 
 echo.
 echo [2/4] Memasang Electron dan Electron-Builder untuk Windows...
-call npm install -D electron electron-builder --legacy-peer-deps --no-audit --no-fund
+call npm install -D electron@35 electron-builder@26 --legacy-peer-deps --no-audit --no-fund
 if %errorlevel% neq 0 goto :build_error
 
 echo.
 echo [3/4] Membangun bundel produksi Vite ^(Mode Offline^)...
 call npm run build
 if %errorlevel% neq 0 goto :build_error
+call node scripts/prepare-electron-app.mjs
+if %errorlevel% neq 0 goto :build_error
 
 echo.
 echo [4/4] Mengemas Installer Windows ^(.exe NSIS + Portable^)...
 set CSC_IDENTITY_AUTO_DISCOVERY=false
-call npx electron-builder --win --config electron-builder.json
+call npx electron-builder --win --projectDir=electron-app --config electron-builder.json --publish never
 if %errorlevel% neq 0 goto :build_error
 
 echo.

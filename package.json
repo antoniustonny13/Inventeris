@@ -2,7 +2,7 @@
   "name": "sis-inv-sekolah",
   "private": true,
   "version": "1.0.0",
-  "description": "SIS-INV — Sistem Informasi Inventory Sekolah (Desktop Offline & PWA)",
+  "description": "SIS-INV - Sistem Informasi Inventory Sekolah (Desktop Offline & PWA)",
   "author": "SIS-INV Sekolah",
   "main": "electron/main.cjs",
   "type": "module",
@@ -10,9 +10,9 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist electron-app release-windows server.js",
     "lint": "tsc --noEmit",
-    "electron:build:win": "vite build && npx electron-builder --win --config electron-builder.json"
+    "electron:build:win": "vite build && node scripts/prepare-electron-app.mjs && npx electron-builder --win --projectDir=electron-app --config electron-builder.json --publish never"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

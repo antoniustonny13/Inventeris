@@ -1,24 +1,21 @@
 {
   "appId": "id.sch.sisinv.desktop",
   "productName": "SIS-INV Sekolah",
-  "copyright": "Copyright © 2026 SIS-INV — Sistem Informasi Inventory Sekolah",
-  "directories": {
-    "output": "release-windows",
-    "buildResources": "public"
-  },
+  "copyright": "Copyright (c) 2026 SIS-INV - Sistem Informasi Inventory Sekolah",
+  "publish": null,
+  "asar": true,
   "npmRebuild": false,
+  "directories": {
+    "output": "../release-windows",
+    "buildResources": "build"
+  },
   "files": [
     "dist/**/*",
     "electron/**/*",
-    "package.json",
-    "!node_modules/**/*"
+    "package.json"
   ],
-  "extraMetadata": {
-    "main": "electron/main.cjs",
-    "version": "1.0.0"
-  },
   "win": {
-    "icon": "public/icon.ico",
+    "icon": "build/icon.ico",
     "signAndEditExecutable": false,
     "target": [
       {
@@ -38,9 +35,10 @@
     "createStartMenuShortcut": true,
     "shortcutName": "SIS-INV Sekolah",
     "deleteAppDataOnUninstall": false,
-    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+    "warningsAsErrors": false,
+    "artifactName": "SIS-INV-Sekolah-Setup-${version}-${arch}.${ext}"
   },
   "portable": {
-    "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
+    "artifactName": "SIS-INV-Sekolah-Portable-${version}-${arch}.${ext}"
   }
 }

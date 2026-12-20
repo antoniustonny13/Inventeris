@@ -1,6 +1,8 @@
 node_modules/
 build/
 dist/
+electron-app/
+release-windows/
 coverage/
 .DS_Store
 *.log
