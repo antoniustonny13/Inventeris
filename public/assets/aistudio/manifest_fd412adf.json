@@ -1,0 +1,25 @@
+{
+  "name": "SIS-INV — Sistem Informasi Inventory Sekolah",
+  "short_name": "SIS-INV",
+  "description": "Aplikasi Manajemen Inventaris, Peminjaman, Mutasi, Penyusutan & Stock Opname Sekolah",
+  "start_url": "/inventory/index.php?page=dashboard",
+  "scope": "/inventory/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1e3a5f",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/inventory/assets/img/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/inventory/assets/img/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

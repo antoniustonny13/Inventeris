@@ -1,0 +1,6 @@
+{
+  "name": "SIS-INV — Sistem Informasi Inventory Sekolah",
+  "description": "Aplikasi Manajemen Inventaris, Peminjaman, Mutasi, Penyusutan & Stock Opname Sekolah dengan Mode Offline dan Paket Installer Windows (.exe).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

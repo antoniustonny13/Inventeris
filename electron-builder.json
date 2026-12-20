@@ -1,0 +1,43 @@
+{
+  "appId": "id.sch.sisinv.desktop",
+  "productName": "SIS-INV Sekolah",
+  "copyright": "Copyright © 2026 SIS-INV — Sistem Informasi Inventory Sekolah",
+  "directories": {
+    "output": "release-windows",
+    "buildResources": "public"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "package.json"
+  ],
+  "extraMetadata": {
+    "main": "electron/main.cjs",
+    "version": "1.0.0"
+  },
+  "win": {
+    "icon": "public/icon.ico",
+    "signAndEditExecutable": false,
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "SIS-INV Sekolah",
+    "deleteAppDataOnUninstall": false,
+    "installerLanguages": ["Indonesian", "English"],
+    "language": "1057"
+  }
+}
