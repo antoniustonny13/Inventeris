@@ -116,7 +116,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
         <div className="mt-12 pt-6 border-t border-slate-800 text-xs text-slate-400">
           <p className="font-medium text-slate-200">{schoolProfile.name}</p>
           <p className="mt-0.5">
-            NPSN {schoolProfile.npsn} · {schoolProfile.city}
+            NPSN {schoolProfile.npsn} · {schoolProfile.regencyName || schoolProfile.city}
           </p>
         </div>
       </div>

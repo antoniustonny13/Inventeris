@@ -41,7 +41,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       name: form.name.trim(),
       npsn: form.npsn.trim(),
       address: form.address.trim(),
-      city: form.city.trim(),
+      city: form.regencyName.trim() || form.reportPrintPlace.trim() || form.city.trim(),
       phone: form.phone.trim(),
       email: form.email.trim(),
       principalName: form.principalName.trim(),
