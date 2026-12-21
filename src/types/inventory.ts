@@ -15,7 +15,8 @@ export type ModuleKey =
   | 'monitoring'
   | 'reports'
   | 'backup'
-  | 'users_rbac';
+  | 'users_rbac'
+  | 'settings';
 
 export type ItemCondition = 'baik' | 'rusak_ringan' | 'rusak_berat';
 export type ItemStatus = 'aktif' | 'dipinjam' | 'pemeliharaan' | 'dihapuskan';
@@ -53,6 +54,12 @@ export interface SchoolProfile {
   principalNip: string;
   sarprasHeadName: string;
   sarprasHeadNip: string;
+  provinceName: string;
+  regencyName: string;
+  districtName: string;
+  departmentName: string;
+  reportPrintPlace: string;
+  reportPrintDate: string;
 }
 
 export interface Category {

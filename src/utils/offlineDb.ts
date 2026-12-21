@@ -1,11 +1,33 @@
-import type { AppDatabase } from '../types/inventory';
-import { createSeedDatabase } from '../data/seedData';
+import type { AppDatabase, RoleId } from '../types/inventory';
+import { createDefaultRoleMatrix, createSeedDatabase } from '../data/seedData';
 
 const DB_NAME = 'SIS_INV_OFFLINE_DB';
 const DB_VERSION = 1;
 const STORE_NAME = 'app_state';
 const RECORD_KEY = 'primary_snapshot';
 const LS_FALLBACK_KEY = 'sis_inv_offline_fallback_v1';
+
+export function normalizeDatabase(raw: AppDatabase): AppDatabase {
+  const seed = createSeedDatabase();
+  const defaultMatrix = createDefaultRoleMatrix();
+  const roles: RoleId[] = ['admin', 'sarpras', 'kepsek', 'guru'];
+  const mergedPermissions = { ...defaultMatrix };
+  for (const role of roles) {
+    mergedPermissions[role] = {
+      ...defaultMatrix[role],
+      ...(raw.rolePermissions?.[role] ?? {}),
+    };
+  }
+  return {
+    ...seed,
+    ...raw,
+    schoolProfile: {
+      ...seed.schoolProfile,
+      ...(raw.schoolProfile ?? {}),
+    },
+    rolePermissions: mergedPermissions,
+  };
+}
 
 interface ElectronBridge {
   getRuntime: () => Promise<{ isElectron: boolean; platform: string; appVersion: string; dataPath: string }>;
@@ -46,7 +68,7 @@ export async function loadDatabase(): Promise<{ db: AppDatabase; engine: 'electr
       if (raw) {
         const parsed = JSON.parse(raw) as AppDatabase;
         if (parsed && Array.isArray(parsed.items)) {
-          return { db: parsed, engine: 'electron' };
+          return { db: normalizeDatabase(parsed), engine: 'electron' };
         }
       }
       const seeded = createSeedDatabase();
@@ -70,7 +92,7 @@ export async function loadDatabase(): Promise<{ db: AppDatabase; engine: 'electr
     idb.close();
 
     if (loaded && Array.isArray(loaded.items)) {
-      return { db: loaded, engine: 'indexeddb' };
+      return { db: normalizeDatabase(loaded), engine: 'indexeddb' };
     }
 
     const seeded = createSeedDatabase();
@@ -83,7 +105,7 @@ export async function loadDatabase(): Promise<{ db: AppDatabase; engine: 'electr
       if (raw) {
         const parsed = JSON.parse(raw) as AppDatabase;
         if (parsed && Array.isArray(parsed.items)) {
-          return { db: parsed, engine: 'localstorage' };
+          return { db: normalizeDatabase(parsed), engine: 'localstorage' };
         }
       }
     } catch {

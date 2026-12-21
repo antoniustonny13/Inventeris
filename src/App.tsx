@@ -12,6 +12,7 @@ import {
   Package,
   QrCode,
   Repeat,
+  Settings,
   ShieldCheck,
   ShoppingCart,
   Trash2,
@@ -39,7 +40,7 @@ import type {
   UserAccount,
 } from './types/inventory';
 import { createSeedDatabase } from './data/seedData';
-import { loadDatabase, saveDatabase } from './utils/offlineDb';
+import { loadDatabase, normalizeDatabase, saveDatabase } from './utils/offlineDb';
 import {
   canPerformAction,
   computeLoanStatus,
@@ -55,6 +56,7 @@ import { InventoryView } from './components/InventoryView';
 import { QrCodeView } from './components/QrCodeView';
 import { TransactionsView } from './components/TransactionsView';
 import { MasterAndAdminView } from './components/MasterAndAdminView';
+import { SettingsView } from './components/SettingsView';
 
 interface NavGroup {
   label: string;
@@ -90,6 +92,7 @@ const NAV_GROUPS: NavGroup[] = [
       { key: 'reports', label: 'Laporan A4 & Excel', icon: FileBarChart2 },
       { key: 'backup', label: 'Backup & Restore', icon: DatabaseBackup },
       { key: 'users_rbac', label: 'Pengguna & RBAC', icon: ShieldCheck },
+      { key: 'settings', label: 'Pengaturan', icon: Settings },
     ],
   },
 ];
@@ -109,7 +112,8 @@ const MODULE_TITLES: Record<ModuleKey, { group: string; title: string }> = {
   monitoring: { group: 'Administrasi', title: 'Monitoring & Audit Log' },
   reports: { group: 'Administrasi', title: 'Laporan PDF & Excel' },
   backup: { group: 'Administrasi', title: 'Backup & Restore Database' },
-  users_rbac: { group: 'Administrasi', title: 'Pengguna, RBAC & Profil Sekolah' },
+  users_rbac: { group: 'Administrasi', title: 'Pengguna & Hak Akses (RBAC)' },
+  settings: { group: 'Administrasi', title: 'Pengaturan Sekolah & Laporan' },
 };
 
 const SESSION_USER_KEY = 'sis_inv_active_user_v1';
@@ -857,14 +861,8 @@ export default function App() {
                   { module: 'RBAC', action: 'UPDATE', detail: `Memperbarui izin ${perm} modul ${mod} untuk peran ${role}.` }
                 )
               }
-              onUpdateSchoolProfile={(profile: SchoolProfile) =>
-                commitDb(
-                  (prev) => ({ ...prev, schoolProfile: profile }),
-                  { module: 'Profil Sekolah', action: 'UPDATE', detail: `Memperbarui profil ${profile.name}.` }
-                )
-              }
               onRestoreDatabase={(newDb: AppDatabase) =>
-                commitDb(() => newDb, {
+                commitDb(() => normalizeDatabase(newDb), {
                   module: 'Backup & Restore',
                   action: 'RESTORE',
                   detail: 'Memulihkan database lokal dari file backup JSON.',
@@ -877,6 +875,24 @@ export default function App() {
                   detail: 'Mengembalikan database lokal ke data awal SIS-INV.',
                 })
               }
+            />
+          )}
+
+          {activeModule === 'settings' && (
+            <SettingsView
+              schoolProfile={db.schoolProfile}
+              canEdit={canEdit}
+              onSaveProfile={(profile: SchoolProfile) =>
+                commitDb(
+                  (prev) => ({ ...prev, schoolProfile: profile }),
+                  {
+                    module: 'Pengaturan',
+                    action: 'UPDATE',
+                    detail: `Memperbarui profil sekolah ${profile.name}, instansi ${profile.departmentName}, dan pengaturan cetak laporan.`,
+                  }
+                )
+              }
+              onOpenReports={() => handleSelectModule('reports')}
             />
           )}
         </main>

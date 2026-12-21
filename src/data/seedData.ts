@@ -21,6 +21,7 @@ const ALL_MODULES: ModuleKey[] = [
   'reports',
   'backup',
   'users_rbac',
+  'settings',
 ];
 
 function makeRolePermissions(
@@ -51,6 +52,7 @@ export function createDefaultRoleMatrix(): RolePermissionMatrix {
         mutations: { view: true, create: true, edit: true, delete: false, approve: true },
         maintenances: { view: true, create: true, edit: true, delete: false, approve: true },
         stock_opnames: { view: true, create: true, edit: true, delete: false, approve: true },
+        settings: { view: true, create: false, edit: true, delete: false, approve: false },
       }
     ),
     kepsek: makeRolePermissions(
@@ -58,6 +60,7 @@ export function createDefaultRoleMatrix(): RolePermissionMatrix {
       {
         backup: { view: false, create: false, edit: false, delete: false, approve: false },
         users_rbac: { view: true, create: false, edit: false, delete: false, approve: false },
+        settings: { view: true, create: false, edit: true, delete: false, approve: false },
       }
     ),
     guru: makeRolePermissions(
@@ -79,7 +82,7 @@ export function createSeedDatabase(): AppDatabase {
     schoolProfile: {
       name: 'SMA Negeri 1 Nusantara',
       npsn: '20104512',
-      address: 'Jl. Pendidikan Merdeka No. 45, Kec. Menteng',
+      address: 'Jl. Pendidikan Merdeka No. 45',
       city: 'Jakarta Pusat',
       phone: '(021) 390-4418',
       email: 'sarpras@sman1nusantara.sch.id',
@@ -87,6 +90,12 @@ export function createSeedDatabase(): AppDatabase {
       principalNip: '19690412 199403 1 006',
       sarprasHeadName: 'Budi Santoso, S.T.',
       sarprasHeadNip: '19810821 200801 1 012',
+      provinceName: 'Provinsi DKI Jakarta',
+      regencyName: 'Kota Jakarta Pusat',
+      districtName: 'Kecamatan Menteng',
+      departmentName: 'Dinas Pendidikan',
+      reportPrintPlace: 'Jakarta Pusat',
+      reportPrintDate: '2026-12-20',
     },
     users: [
       {

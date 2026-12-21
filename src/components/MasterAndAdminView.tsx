@@ -8,7 +8,6 @@ import type {
   LocationRoom,
   ModuleKey,
   RoleId,
-  SchoolProfile,
   UnitItem,
   UserAccount,
 } from '../types/inventory';
@@ -31,7 +30,6 @@ interface MasterAndAdminViewProps {
   onAddUser: (user: UserAccount) => void;
   onToggleUserActive: (userId: string) => void;
   onToggleRbacPermission: (role: RoleId, mod: ModuleKey, perm: 'view' | 'create' | 'edit' | 'delete' | 'approve') => void;
-  onUpdateSchoolProfile: (profile: SchoolProfile) => void;
   onRestoreDatabase: (newDb: AppDatabase) => void;
   onResetSeedDatabase: () => void;
 }
@@ -60,6 +58,7 @@ const RBAC_MODULE_LABELS: Array<{ key: ModuleKey; label: string }> = [
   { key: 'reports', label: 'Laporan' },
   { key: 'backup', label: 'Backup & Restore' },
   { key: 'users_rbac', label: 'Pengguna & RBAC' },
+  { key: 'settings', label: 'Pengaturan' },
 ];
 
 export const MasterAndAdminView: React.FC<MasterAndAdminViewProps> = ({
@@ -73,12 +72,11 @@ export const MasterAndAdminView: React.FC<MasterAndAdminViewProps> = ({
   onAddUser,
   onToggleUserActive,
   onToggleRbacPermission,
-  onUpdateSchoolProfile,
   onRestoreDatabase,
   onResetSeedDatabase,
 }) => {
   const [masterTab, setMasterTab] = useState<'categories' | 'units' | 'locations' | 'employees'>('categories');
-  const [adminTab, setAdminTab] = useState<'users' | 'rbac' | 'school'>('users');
+  const [adminTab, setAdminTab] = useState<'users' | 'rbac'>('users');
   const [selectedReport, setSelectedReport] = useState<(typeof REPORT_TYPES)[number]['id']>('items');
   const [auditFilter, setAuditFilter] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
@@ -113,9 +111,6 @@ export const MasterAndAdminView: React.FC<MasterAndAdminViewProps> = ({
   const [newFullName, setNewFullName] = useState('');
   const [newPassword, setNewPassword] = useState('password');
   const [newRole, setNewRole] = useState<RoleId>('guru');
-
-  // School Profile state
-  const [schoolForm, setSchoolForm] = useState<SchoolProfile>(db.schoolProfile);
 
   // Selected RBAC role
   const [rbacRole, setRbacRole] = useState<RoleId>('sarpras');
@@ -433,7 +428,6 @@ export const MasterAndAdminView: React.FC<MasterAndAdminViewProps> = ({
             [
               ['users', 'Manajemen Pengguna'],
               ['rbac', 'Matriks Hak Akses (RBAC)'],
-              ['school', 'Profil Sekolah & Kop Surat'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -610,48 +604,6 @@ export const MasterAndAdminView: React.FC<MasterAndAdminViewProps> = ({
               </table>
             </div>
           </div>
-        )}
-
-        {adminTab === 'school' && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              onUpdateSchoolProfile(schoolForm);
-              setStatusMsg('Profil sekolah berhasil disimpan untuk kop surat laporan A4.');
-            }}
-            className="bg-white border border-slate-200 rounded-xl p-6 space-y-4 max-w-3xl"
-          >
-            <h2 className="text-base font-semibold text-slate-900">Profil Sekolah &amp; Kop Surat</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="sp-name" className="block text-xs font-medium text-slate-700 mb-1">Nama Sekolah</label>
-                <input id="sp-name" value={schoolForm.name} onChange={(e) => setSchoolForm({ ...schoolForm, name: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
-              </div>
-              <div>
-                <label htmlFor="sp-npsn" className="block text-xs font-medium text-slate-700 mb-1">NPSN</label>
-                <input id="sp-npsn" value={schoolForm.npsn} onChange={(e) => setSchoolForm({ ...schoolForm, npsn: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono" />
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="sp-addr" className="block text-xs font-medium text-slate-700 mb-1">Alamat Lengkap</label>
-                <input id="sp-addr" value={schoolForm.address} onChange={(e) => setSchoolForm({ ...schoolForm, address: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
-              </div>
-              <div>
-                <label htmlFor="sp-kepsek" className="block text-xs font-medium text-slate-700 mb-1">Nama Kepala Sekolah</label>
-                <input id="sp-kepsek" value={schoolForm.principalName} onChange={(e) => setSchoolForm({ ...schoolForm, principalName: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
-              </div>
-              <div>
-                <label htmlFor="sp-sarpras" className="block text-xs font-medium text-slate-700 mb-1">Wakasek Sarpras</label>
-                <input id="sp-sarpras" value={schoolForm.sarprasHeadName} onChange={(e) => setSchoolForm({ ...schoolForm, sarprasHeadName: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
-              </div>
-            </div>
-            {canEdit && (
-              <div className="flex justify-end">
-                <button type="submit" className="px-4 py-2 rounded-lg bg-[#1e3a5f] text-white text-sm font-medium hover:bg-[#162d4b] cursor-pointer">
-                  Simpan Profil Sekolah
-                </button>
-              </div>
-            )}
-          </form>
         )}
       </div>
     );
@@ -905,59 +857,91 @@ export const MasterAndAdminView: React.FC<MasterAndAdminViewProps> = ({
           </div>
         </div>
 
-        {/* Printable A4 Sheet with Official School Letterhead */}
-        <article className="bg-white border border-slate-200 rounded-xl p-8">
-          <header className="text-center pb-5 border-b-2 border-slate-900">
-            <p className="text-xs font-semibold tracking-wider text-slate-600">PEMERINTAH DAERAH · DINAS PENDIDIKAN</p>
-            <h2 className="text-xl font-bold text-slate-900 mt-1">{db.schoolProfile.name}</h2>
-            <p className="text-xs text-slate-600 mt-0.5">
-              {db.schoolProfile.address}, {db.schoolProfile.city} · Telp. {db.schoolProfile.phone} · NPSN {db.schoolProfile.npsn}
-            </p>
-          </header>
+        {/* Printable A4 Sheet with Official School & Government Letterhead */}
+        {(() => {
+          const sp = db.schoolProfile;
+          const rawGov = [sp.regencyName, sp.provinceName]
+            .map((v) => v?.trim())
+            .filter(Boolean)
+            .join(' · ')
+            .toUpperCase();
+          const govTop = rawGov
+            ? rawGov.startsWith('PEMERINTAH ')
+              ? rawGov
+              : `PEMERINTAH ${rawGov}`
+            : '';
+          const addrLine = [sp.address, sp.districtName, sp.regencyName || sp.city, sp.provinceName]
+            .map((v) => v?.trim())
+            .filter(Boolean)
+            .join(', ');
+          const printPlace = sp.reportPrintPlace?.trim() || sp.regencyName?.trim() || sp.city?.trim() || '-';
+          const printDateFormatted = formatDateID(sp.reportPrintDate || new Date().toISOString().slice(0, 10));
 
-          <div className="my-6 flex items-baseline justify-between">
-            <h3 className="text-base font-semibold text-slate-900">{report.title}</h3>
-            <span className="text-xs font-mono text-slate-500">Tanggal Cetak: {formatDateID(new Date().toISOString())}</span>
-          </div>
+          return (
+            <article className="bg-white border border-slate-200 rounded-xl p-8">
+              <header className="text-center pb-5 border-b-2 border-slate-900 space-y-0.5">
+                {govTop && (
+                  <p className="text-xs font-semibold tracking-wider text-slate-700">
+                    {govTop}
+                  </p>
+                )}
+                <p className="text-sm font-bold tracking-wider text-slate-900 uppercase">
+                  {sp.departmentName || 'DINAS PENDIDIKAN'}
+                </p>
+                <h2 className="text-xl font-bold text-slate-900 pt-0.5">{sp.name}</h2>
+                <p className="text-xs text-slate-600">
+                  {addrLine}
+                </p>
+                <p className="text-xs text-slate-500">
+                  Telp. {sp.phone} · Email: {sp.email} · NPSN {sp.npsn}
+                </p>
+              </header>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-y border-slate-300 bg-slate-50 font-semibold text-slate-700">
-                  {report.headers.map((h) => (
-                    <th key={h} className="py-2.5 px-3">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {report.rows.map((row, rIdx) => (
-                  <tr key={rIdx}>
-                    {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="py-2.5 px-3 text-slate-800 font-mono tabular-nums">
-                        {typeof cell === 'number' && cell > 10000 ? formatRupiah(cell) : cell}
-                      </td>
+              <div className="my-6 flex items-baseline justify-between">
+                <h3 className="text-base font-semibold text-slate-900">{report.title}</h3>
+                <span className="text-xs font-mono text-slate-500">Tanggal Cetak: {printDateFormatted}</span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-y border-slate-300 bg-slate-50 font-semibold text-slate-700">
+                      {report.headers.map((h) => (
+                        <th key={h} className="py-2.5 px-3">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {report.rows.map((row, rIdx) => (
+                      <tr key={rIdx}>
+                        {row.map((cell, cIdx) => (
+                          <td key={cIdx} className="py-2.5 px-3 text-slate-800 font-mono tabular-nums">
+                            {typeof cell === 'number' && cell > 10000 ? formatRupiah(cell) : cell}
+                          </td>
+                        ))}
+                      </tr>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                  </tbody>
+                </table>
+              </div>
 
-          <footer className="mt-10 grid grid-cols-2 gap-8 text-xs text-slate-700 pt-4">
-            <div className="text-center">
-              <p>Mengetahui,</p>
-              <p>Kepala Sekolah</p>
-              <p className="mt-14 font-semibold underline">{db.schoolProfile.principalName}</p>
-              <p className="font-mono text-[11px] text-slate-500">NIP. {db.schoolProfile.principalNip}</p>
-            </div>
-            <div className="text-center">
-              <p>{db.schoolProfile.city}, {formatDateID(new Date().toISOString())}</p>
-              <p>Wakasek Sarana Prasarana</p>
-              <p className="mt-14 font-semibold underline">{db.schoolProfile.sarprasHeadName}</p>
-              <p className="font-mono text-[11px] text-slate-500">NIP. {db.schoolProfile.sarprasHeadNip}</p>
-            </div>
-          </footer>
-        </article>
+              <footer className="mt-10 grid grid-cols-2 gap-8 text-xs text-slate-700 pt-4">
+                <div className="text-center">
+                  <p>Mengetahui,</p>
+                  <p>Kepala Sekolah</p>
+                  <p className="mt-14 font-semibold underline">{sp.principalName}</p>
+                  <p className="font-mono text-[11px] text-slate-500">NIP. {sp.principalNip}</p>
+                </div>
+                <div className="text-center">
+                  <p>{printPlace}, {printDateFormatted}</p>
+                  <p>Wakasek Sarana Prasarana</p>
+                  <p className="mt-14 font-semibold underline">{sp.sarprasHeadName}</p>
+                  <p className="font-mono text-[11px] text-slate-500">NIP. {sp.sarprasHeadNip}</p>
+                </div>
+              </footer>
+            </article>
+          );
+        })()}
       </div>
     );
   }
